@@ -1,6 +1,6 @@
 #![no_std]
 
-use soroban_sdk::{Address, BytesN, contracterror, contracttype};
+use soroban_sdk::{Address, BytesN, Symbol, contracterror, contracttype};
 
 pub const SCHEMA_VERSION: u32 = 1;
 pub const STORAGE_LAYOUT_VERSION: u32 = 1;
@@ -224,25 +224,28 @@ mod tests {
     }
 }
 
-impl RegistryError {
-    /// Exhaustive compile-time check ensuring every variant has a reviewed name and numeric code.
+impl ContractError {
+    /// Exhaustive compile-time check ensuring every variant has a reviewed name.
     pub const fn variant_name(self) -> &'static str {
         match self {
             // Keep this match exhaustive (no wildcard `_` arm) so new variants fail to compile
-            // until explicitly added to `SNAPSHOT_DISCRIMINANTS`.
+            // until explicitly added here and to `SNAPSHOT_DISCRIMINANTS`.
             Self::AlreadyInitialized => "AlreadyInitialized",
             Self::NotInitialized => "NotInitialized",
             Self::Unauthorized => "Unauthorized",
             Self::Paused => "Paused",
-            Self::AttestorAlreadyRegistered => "AttestorAlreadyRegistered",
-            Self::AttestorNotFound => "AttestorNotFound",
+            Self::InvalidHash => "InvalidHash",
+            Self::InvalidCounts => "InvalidCounts",
+            Self::InvalidScore => "InvalidScore",
+            Self::AttestorNotRegistered => "AttestorNotRegistered",
             Self::AttestorDisabled => "AttestorDisabled",
             Self::EvidenceAlreadyExists => "EvidenceAlreadyExists",
             Self::EvidenceNotFound => "EvidenceNotFound",
             Self::EvidenceNotActive => "EvidenceNotActive",
-            Self::InvalidInput => "InvalidInput",
-            Self::PendingAdminNotFound => "PendingAdminNotFound",
-            // ...include every remaining variant in RegistryError...
+            Self::InvalidSupersession => "InvalidSupersession",
+            Self::AdminProposalMissing => "AdminProposalMissing",
+            Self::UpgradeNotAllowed => "UpgradeNotAllowed",
+            Self::AdminProposalExpired => "AdminProposalExpired",
         }
     }
 
@@ -251,14 +254,17 @@ impl RegistryError {
         ("NotInitialized", Self::NotInitialized as u32),
         ("Unauthorized", Self::Unauthorized as u32),
         ("Paused", Self::Paused as u32),
-        ("AttestorAlreadyRegistered", Self::AttestorAlreadyRegistered as u32),
-        ("AttestorNotFound", Self::AttestorNotFound as u32),
+        ("InvalidHash", Self::InvalidHash as u32),
+        ("InvalidCounts", Self::InvalidCounts as u32),
+        ("InvalidScore", Self::InvalidScore as u32),
+        ("AttestorNotRegistered", Self::AttestorNotRegistered as u32),
         ("AttestorDisabled", Self::AttestorDisabled as u32),
         ("EvidenceAlreadyExists", Self::EvidenceAlreadyExists as u32),
         ("EvidenceNotFound", Self::EvidenceNotFound as u32),
         ("EvidenceNotActive", Self::EvidenceNotActive as u32),
-        ("InvalidInput", Self::InvalidInput as u32),
-        ("PendingAdminNotFound", Self::PendingAdminNotFound as u32),
-        // ...mirror every variant in exact numeric order...
+        ("InvalidSupersession", Self::InvalidSupersession as u32),
+        ("AdminProposalMissing", Self::AdminProposalMissing as u32),
+        ("UpgradeNotAllowed", Self::UpgradeNotAllowed as u32),
+        ("AdminProposalExpired", Self::AdminProposalExpired as u32),
     ];
 }

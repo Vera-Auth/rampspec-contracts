@@ -720,29 +720,30 @@ mod tests {
         let client = WebAuthFixtureClient::new(&env, &contract_id);
         assert_eq!(client.config_generation(), 1);
 
-        let before = env.events().all().events().len();
+        // `events().all()` reports the most recent invocation, so each check
+        // runs immediately after the call it describes.
         client.configure(
             &FixtureMode::Accept,
             &(CURRENT_LEDGER - 1),
             &(CURRENT_LEDGER + 1),
         );
+        assert_eq!(env.events().all().events().len(), 0);
         assert_eq!(client.config_generation(), 1);
-        assert_eq!(env.events().all().events().len(), before);
 
         assert_eq!(
             client.try_configure(&FixtureMode::Accept, &5, &1),
             Err(Ok(WebAuthError::InvalidTimeWindow))
         );
+        assert_eq!(env.events().all().events().len(), 0);
         assert_eq!(client.config_generation(), 1);
-        assert_eq!(env.events().all().events().len(), before);
 
         client.configure(
             &FixtureMode::Reject,
             &(CURRENT_LEDGER - 1),
             &(CURRENT_LEDGER + 1),
         );
+        assert_eq!(env.events().all().events().len(), 1);
         assert_eq!(client.config_generation(), 2);
-        assert_eq!(env.events().all().events().len(), before + 1);
     }
 
     #[test]
@@ -750,13 +751,12 @@ mod tests {
         let (env, contract_id, account, server) = setup(FixtureMode::Accept);
         let client = WebAuthFixtureClient::new(&env, &contract_id);
         let nonce = String::from_str(&env, "missing-nonce");
-        let before = env.events().all().events().len();
         assert_eq!(
             client.try_reset_nonce(&nonce),
             Err(Ok(WebAuthError::UnknownNonce))
         );
+        assert_eq!(env.events().all().events().len(), 0);
         assert!(!client.is_nonce_consumed(&nonce));
-        assert_eq!(env.events().all().events().len(), before);
         assert_eq!(client.config_generation(), 1);
 
         client.web_auth_verify(&args(&env, &account, &server, None, "once"));
